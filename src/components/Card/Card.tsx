@@ -1,6 +1,24 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
-import { CardProps } from '@/types';
+import { cn } from '../../lib/utils';
+import { CardProps } from '../../types';
+
+const CardHeader = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('border-b border-gray-100 px-6 py-4', className)} {...props}>
+    {children}
+  </div>
+);
+
+const CardBody = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('px-6 py-4', className)} {...props}>
+    {children}
+  </div>
+);
+
+const CardFooter = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
+  <div className={cn('border-t border-gray-100 px-6 py-4 bg-gray-50', className)} {...props}>
+    {children}
+  </div>
+);
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant = 'default', header, footer, children, ...props }, ref) => {
@@ -37,5 +55,8 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
 );
 
 Card.displayName = 'Card';
+Card.Header = CardHeader;
+Card.Body = CardBody;
+Card.Footer = CardFooter;
 
 export { Card };

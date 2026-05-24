@@ -60,7 +60,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     const inputId = id || `checkbox-${Math.random().toString(36).substr(2, 9)}`;
     const sizeConfig = sizeClasses[size];
 
-    // Determine checked state
     let isChecked: boolean;
     if (context?.value !== undefined && value !== undefined) {
       isChecked = context.value.includes(value);
@@ -72,7 +71,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
 
     const isIndeterminate = indeterminate || false;
 
-    // Set indeterminate state on DOM element
     useEffect(() => {
       if (inputRef.current) {
         inputRef.current.indeterminate = isIndeterminate;
@@ -80,6 +78,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
     }, [isIndeterminate]);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      console.log('Checkbox clicked, value:', value, 'checked:', e.target.checked);
       if (isDisabled) return;
       const newChecked = e.target.checked;
 
@@ -87,6 +86,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         const newValue = newChecked
           ? [...(context.value || []), value]
           : (context.value || []).filter((v) => v !== value);
+        console.log('Calling CheckboxGroup onChange with:', newValue);
         context.onChange(newValue);
       } else {
         onChange?.(newChecked);
@@ -105,7 +105,6 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
         <div className="relative">
           <input
             ref={(el) => {
-              // Handle both refs
               inputRef.current = el;
               if (typeof ref === 'function') {
                 ref(el);
@@ -122,25 +121,38 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(
             className="sr-only"
             {...props}
           />
-
-          {/* Pokeball style checkbox wrapper */}
+          
           <div
             className={cn(
-              'rounded-lg border-2 transition-all duration-200 flex items-center justify-center relative overflow-hidden',
+              'rounded-full border-2 transition-all duration-200 flex items-center justify-center relative overflow-hidden',
               sizeConfig.wrapper,
               (isChecked || isIndeterminate)
-                ? 'bg-pokemon-red border-pokemon-red'
+                ? 'border-pokemon-red bg-pokemon-red'
                 : 'bg-white border-gray-300 hover:border-pokemon-red/50'
             )}
+            onClick={() => {
+              console.log('Checkbox wrapper clicked');
+              if (!isDisabled) {
+                if (context?.onChange && value !== undefined) {
+                  const newChecked = !isChecked;
+                  const newValue = newChecked
+                    ? [...(context.value || []), value]
+                    : (context.value || []).filter((v) => v !== value);
+                  context.onChange(newValue);
+                } else if (onChange) {
+                  onChange(!isChecked);
+                }
+              }
+            }}
           >
-            {/* Pokeball half white */}
+            <div className="absolute top-0 left-0 right-0 h-1/2 bg-pokemon-red" />
+            <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-white" />
+            <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-gray-900 transform -translate-y-1/2" />
+            <div className="absolute rounded-full bg-white z-10" style={{ width: '40%', height: '40%', left: '30%', top: '30%' }} />
+            <div className="absolute rounded-full border border-gray-900 bg-white z-20" style={{ width: '25%', height: '25%', left: '37.5%', top: '37.5%' }} />
+            
             {(isChecked || isIndeterminate) && (
-              <div className="absolute top-1/2 left-0 right-0 h-1/2 bg-white" />
-            )}
-
-            {/* Check/Indeterminate icon */}
-            {(isChecked || isIndeterminate) && (
-              <div className="z-10">
+              <div className="z-30 flex items-center justify-center">
                 {isIndeterminate ? (
                   <Minus className={cn('text-white', sizeConfig.icon)} strokeWidth={4} />
                 ) : (
@@ -182,6 +194,7 @@ export function CheckboxGroup({
 
   const handleChange = useCallback(
     (newValue: string[]) => {
+      console.log('CheckboxGroup handleChange called with:', newValue);
       if (controlledValue === undefined) {
         setInternalValue(newValue);
       }

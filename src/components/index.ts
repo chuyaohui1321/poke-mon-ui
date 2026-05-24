@@ -54,6 +54,10 @@ export type { CheckboxProps, CheckboxGroupProps } from '../types';
 export { Radio, RadioGroup } from './Radio';
 export type { RadioProps, RadioGroupProps } from '../types';
 
+// Select component
+export { Select } from './Select';
+export type { SelectProps, SelectOption } from '../types';
+
 // Tooltip component
 export { Tooltip } from './Tooltip';
 export type { TooltipProps } from '../types';
@@ -66,9 +70,9 @@ export type { TableProps, TableColumn } from '../types';
 export { Pagination } from './Pagination';
 export type { PaginationProps } from '../types';
 
-// DatePicker component
-export { DatePicker } from './DatePicker';
-export type { DatePickerProps } from '../types';
+// DatePicker component (temporarily disabled)
+// export { DatePicker } from './DatePicker';
+// export type { DatePickerProps } from '../types';
 
 // Tabs component
 export { Tabs, TabList, Tab, TabPanel } from './Tabs';

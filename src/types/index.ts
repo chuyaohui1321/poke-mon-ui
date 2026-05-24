@@ -154,6 +154,7 @@ export interface RadioGroupProps extends BaseComponentProps {
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
   direction?: 'horizontal' | 'vertical';
+  name?: string;
   children: React.ReactNode;
 }
 

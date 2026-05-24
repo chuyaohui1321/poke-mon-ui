@@ -7,6 +7,7 @@ interface RadioContextValue {
   onChange?: (value: string) => void;
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
+  name?: string;
 }
 
 const RadioContext = createContext<RadioContextValue | undefined>(undefined);
@@ -27,24 +28,29 @@ const sizeClasses = {
 };
 
 export const Radio = forwardRef<HTMLInputElement, RadioProps>(
-  ({ className, label, checked, disabled, size: propSize, value, ...props }, ref) => {
+  ({ className, label, checked, disabled, size: propSize, value, name, ...props }, ref) => {
     const context = useContext(RadioContext);
     const size = propSize || context?.size || 'md';
     const isDisabled = disabled || context?.disabled;
     const isChecked = context?.value !== undefined ? context?.value === value : checked;
-    const id = props.id || `radio-${Math.random().toString(36).substr(2, 9)}`;
+    const groupName = name || context?.name || `radio-${Math.random().toString(36).substr(2, 9)}`;
+    const inputId = props.id || `radio-${Math.random().toString(36).substr(2, 9)}`;
     const sizeConfig = sizeClasses[size];
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      console.log('Radio clicked, value:', value);
       if (isDisabled) return;
       if (context?.onChange && value !== undefined) {
+        console.log('Calling context onChange with value:', value);
         context.onChange(value);
+      } else if (props.onChange) {
+        props.onChange(e);
       }
     };
 
     return (
       <label
-        htmlFor={id}
+        htmlFor={inputId}
         className={cn(
           'inline-flex items-center gap-2 cursor-pointer select-none',
           isDisabled && 'cursor-not-allowed opacity-50',
@@ -55,7 +61,8 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
           <input
             ref={ref}
             type="radio"
-            id={id}
+            id={inputId}
+            name={groupName}
             value={value}
             checked={isChecked}
             disabled={isDisabled}
@@ -63,27 +70,32 @@ export const Radio = forwardRef<HTMLInputElement, RadioProps>(
             className="sr-only"
             {...props}
           />
-
-          {/* Pokeball style radio wrapper */}
+          
           <div
             className={cn(
               'rounded-full border-2 transition-all duration-200 flex items-center justify-center relative overflow-hidden',
               sizeConfig.wrapper,
-              isChecked ? 'border-pokemon-red' : 'border-gray-300 hover:border-pokemon-red/50'
+              isChecked ? 'border-pokemon-red bg-pokemon-red' : 'border-gray-300 hover:border-pokemon-red/50'
             )}
+            onClick={() => {
+              console.log('Wrapper clicked');
+              if (!isDisabled) {
+                if (context?.onChange && value !== undefined) {
+                  context.onChange(value);
+                }
+              }
+            }}
           >
-            {/* Pokeball half red/white */}
-            <div className="absolute inset-0 bg-pokemon-red" />
-            <div className="absolute top-1/2 left-0 right-0 h-1/2 bg-white" />
-
-            {/* Pokeball center line */}
+            <div className="absolute top-0 left-0 right-0 h-1/2 bg-pokemon-red" />
+            <div className="absolute bottom-0 left-0 right-0 h-1/2 bg-white" />
             <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-gray-900 transform -translate-y-1/2" />
-
-            {/* Checked dot */}
+            <div className="absolute rounded-full bg-white z-10" style={{ width: '40%', height: '40%', left: '30%', top: '30%' }} />
+            <div className="absolute rounded-full border border-gray-900 bg-white z-20" style={{ width: '25%', height: '25%', left: '37.5%', top: '37.5%' }} />
+            
             {isChecked && (
               <div
                 className={cn(
-                  'bg-pokemon-darkBlue rounded-full z-10 animate-pulse',
+                  'bg-white rounded-full z-30 animate-pulse',
                   sizeConfig.dot
                 )}
               />
@@ -113,15 +125,18 @@ export function RadioGroup({
   size = 'md',
   disabled = false,
   direction = 'vertical',
+  name,
   children,
   className,
   ...props
 }: RadioGroupProps) {
   const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
   const value = controlledValue !== undefined ? controlledValue : internalValue;
+  const groupName = useMemo(() => name || `radio-group-${Math.random().toString(36).substr(2, 9)}`, [name]);
 
   const handleChange = useCallback(
     (newValue: string) => {
+      console.log('RadioGroup handleChange called with:', newValue);
       if (controlledValue === undefined) {
         setInternalValue(newValue);
       }
@@ -136,8 +151,9 @@ export function RadioGroup({
       onChange: handleChange,
       size,
       disabled,
+      name: groupName,
     }),
-    [value, handleChange, size, disabled]
+    [value, handleChange, size, disabled, groupName]
   );
 
   return (
